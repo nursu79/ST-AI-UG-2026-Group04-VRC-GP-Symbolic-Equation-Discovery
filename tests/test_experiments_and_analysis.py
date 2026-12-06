@@ -30,6 +30,7 @@ from experiments.run_experiment import (  # noqa: E402
     check_exact_symbolic_recovery,
     checkpoint_path_for,
     parse_seeds,
+    resolve_workers,
     run_single_experiment,
 )
 from experiments.run_pysr import (  # noqa: E402
@@ -464,6 +465,107 @@ def test_analyze_results_wilcoxon_guard_tables_and_mirrors(tmp_path: Path) -> No
     assert "PySR" in svg_text
 
 
+def test_run_experiment_multiprocessing_workers(tmp_path: Path) -> None:
+    """Verify --workers 2 matches --workers 1 bit-for-bit and validate --workers 0/-1."""
+    assert resolve_workers(0) >= 1
+    assert resolve_workers(2) == 2
+    with pytest.raises(ValueError):
+        resolve_workers(-1)
+
+    seq_dir = tmp_path / "seq"
+    par_dir = tmp_path / "par"
+    auto_dir = tmp_path / "auto"
+
+    base_cmd = [
+        sys.executable,
+        str(PROJECT_ROOT / "experiments" / "run_experiment.py"),
+        "--dataset",
+        "I.12.1",
+        "--method",
+        "vrc_gp",
+        "--seeds",
+        "0-1",
+        "--pop-size",
+        "15",
+        "--generations",
+        "5",
+    ]
+
+    p_seq = subprocess.run(
+        [*base_cmd, "--workers", "1", "--output-dir", str(seq_dir)],
+        cwd=PROJECT_ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert p_seq.returncode == 0, p_seq.stderr
+
+    p_par = subprocess.run(
+        [*base_cmd, "--workers", "2", "--output-dir", str(par_dir)],
+        cwd=PROJECT_ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert p_par.returncode == 0, p_par.stderr
+
+    for seed in (0, 1):
+        seq_json = json.loads((seq_dir / f"I.12.1__vrc_gp__seed{seed:02d}.json").read_text(encoding="utf-8"))
+        par_json = json.loads((par_dir / f"I.12.1__vrc_gp__seed{seed:02d}.json").read_text(encoding="utf-8"))
+        assert par_json["discovered_equation"] == seq_json["discovered_equation"]
+        assert par_json["test_rmse"] == seq_json["test_rmse"]
+        assert par_json["convergence_history"] == seq_json["convergence_history"]
+
+    # Re-running --workers 2 skips valid checkpoints via auto-resume
+    p_skip = subprocess.run(
+        [*base_cmd, "--workers", "2", "--output-dir", str(par_dir)],
+        cwd=PROJECT_ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert p_skip.returncode == 0
+    assert "SKIP" in p_skip.stdout
+
+    # --workers 0 runs cleanly
+    p_auto = subprocess.run(
+        [
+            sys.executable,
+            str(PROJECT_ROOT / "experiments" / "run_experiment.py"),
+            "--dataset",
+            "I.12.1",
+            "--method",
+            "vrc_gp",
+            "--seeds",
+            "0",
+            "--pop-size",
+            "15",
+            "--generations",
+            "5",
+            "--workers",
+            "0",
+            "--output-dir",
+            str(auto_dir),
+        ],
+        cwd=PROJECT_ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert p_auto.returncode == 0, p_auto.stderr
+    assert (auto_dir / "I.12.1__vrc_gp__seed00.json").is_file()
+
+    # --workers -1 fails cleanly
+    p_bad = subprocess.run(
+        [*base_cmd, "--workers", "-1", "--output-dir", str(tmp_path / "bad")],
+        cwd=PROJECT_ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert p_bad.returncode != 0
+
+
 def test_colab_notebooks_valid_nbformat4() -> None:
     """Validate both Colab notebooks are valid nbformat-4 JSON with required thin cells."""
     expectations = {
@@ -483,7 +585,11 @@ def test_colab_notebooks_valid_nbformat4() -> None:
             assert src.strip() != ""
         joined_source = "\n".join("".join(c.get("source", [])) for c in code_cells)
         assert "drive.mount" in joined_source
+        assert "REPO_URL" in joined_source
+        assert "DRIVE_ZIP_PATH" in joined_source
         assert "SITE-CTBE-AAU/ST-AI-UG-2026-A1-NIH-in-Solving-NP-Hard" in joined_source
         assert "requirements.txt" in joined_source
         assert expected_runner in joined_source
         assert "analyze_results.py" in joined_source
+        if filename == "colab_vrc_gp_runner.ipynb":
+            assert '"--workers", "0"' in joined_source

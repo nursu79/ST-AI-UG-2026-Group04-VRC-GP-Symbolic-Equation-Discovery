@@ -7,12 +7,14 @@ checkpointing with auto-resume, and guarded SymPy exact symbolic recovery.
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import json
 import math
 import os
 import signal
 import sys
 import threading
+from collections.abc import Sequence
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Iterator
@@ -554,11 +556,130 @@ def build_arg_parser() -> argparse.ArgumentParser:
         help="Optional override for max tree depth (defaults: 3 for plain_gp, 4 otherwise).",
     )
     parser.add_argument(
+        "--workers",
+        type=int,
+        default=1,
+        help="Worker process count (0 = auto-detect all CPU cores, 1 = sequential).",
+    )
+    parser.add_argument(
         "--force",
         action="store_true",
         help="Re-run jobs even if a valid checkpoint JSON already exists.",
     )
     return parser
+
+
+def resolve_workers(workers: int) -> int:
+    """Resolve ``--workers`` count (``0`` auto-detects CPU count, ``>= 1`` is explicit)."""
+    if workers < 0:
+        raise ValueError(f"--workers must be >= 0, got {workers}")
+    if workers == 0:
+        return max(1, os.cpu_count() or 1)
+    return int(workers)
+
+
+def _run_job_tuple(
+    job: tuple[str, str, int, Path, int, int, int | None, bool, Path | None],
+) -> tuple[str, str, int, Path, bool]:
+    """Picklable top-level worker entrypoint for ``ProcessPoolExecutor``."""
+    dataset, method, seed, output_dir, pop_size, generations, max_depth, force, data_root = job
+    out_path, skipped = run_single_experiment(
+        dataset=dataset,
+        method=method,
+        seed=seed,
+        output_dir=output_dir,
+        pop_size=pop_size,
+        generations=generations,
+        max_depth=max_depth,
+        force=force,
+        data_root=data_root,
+    )
+    return dataset, method, seed, out_path, skipped
+
+
+def run_batch_experiments(
+    datasets: Sequence[str],
+    methods: Sequence[str],
+    seeds: Sequence[int],
+    output_dir: Path,
+    pop_size: int = 100,
+    generations: int = 80,
+    max_depth: int | None = None,
+    force: bool = False,
+    workers: int = 1,
+    data_root: Path | None = None,
+) -> list[tuple[Path, bool]]:
+    """Run a batch of ``(dataset, method, seed)`` experiments sequentially or in parallel."""
+    effective_workers = resolve_workers(workers)
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    total = len(datasets) * len(methods) * len(seeds)
+    results: list[tuple[Path, bool]] = []
+    completed = 0
+
+    if effective_workers == 1:
+        for dataset in datasets:
+            for method in methods:
+                for seed in seeds:
+                    completed += 1
+                    out_path, skipped = run_single_experiment(
+                        dataset=dataset,
+                        method=method,
+                        seed=seed,
+                        output_dir=output_dir,
+                        pop_size=pop_size,
+                        generations=generations,
+                        max_depth=max_depth,
+                        force=force,
+                        data_root=data_root,
+                    )
+                    tag = "SKIP" if skipped else "DONE"
+                    print(
+                        f"[{completed}/{total}] {tag} {dataset} {method} seed={seed} -> {out_path}"
+                    )
+                    results.append((out_path, skipped))
+        return results
+
+    pending_jobs: list[tuple[str, str, int, Path, int, int, int | None, bool, Path | None]] = []
+    for dataset in datasets:
+        for method in methods:
+            for seed in seeds:
+                out_path = checkpoint_path_for(output_dir, dataset, method, seed)
+                if not force and is_valid_checkpoint(out_path):
+                    completed += 1
+                    print(
+                        f"[{completed}/{total}] SKIP {dataset} {method} seed={seed} -> {out_path}"
+                    )
+                    results.append((out_path, True))
+                else:
+                    pending_jobs.append(
+                        (
+                            dataset,
+                            method,
+                            seed,
+                            output_dir,
+                            pop_size,
+                            generations,
+                            max_depth,
+                            force,
+                            data_root,
+                        )
+                    )
+
+    if pending_jobs:
+        pool_size = min(effective_workers, len(pending_jobs))
+        with concurrent.futures.ProcessPoolExecutor(max_workers=pool_size) as executor:
+            futures = [executor.submit(_run_job_tuple, job) for job in pending_jobs]
+            for fut in concurrent.futures.as_completed(futures):
+                dataset, method, seed, out_path, skipped = fut.result()
+                completed += 1
+                tag = "SKIP" if skipped else "DONE"
+                print(
+                    f"[{completed}/{total}] {tag} {dataset} {method} seed={seed} -> {out_path}"
+                )
+                results.append((out_path, skipped))
+
+    return results
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -570,29 +691,17 @@ def main(argv: list[str] | None = None) -> int:
     methods = list(METHODS) if args.method == "all" else [args.method]
     seeds = parse_seeds(args.seeds)
 
-    output_dir = Path(args.output_dir)
-    output_dir.mkdir(parents=True, exist_ok=True)
-
-    total = len(datasets) * len(methods) * len(seeds)
-    completed = 0
-    for dataset in datasets:
-        for method in methods:
-            for seed in seeds:
-                completed += 1
-                out_path, skipped = run_single_experiment(
-                    dataset=dataset,
-                    method=method,
-                    seed=seed,
-                    output_dir=output_dir,
-                    pop_size=args.pop_size,
-                    generations=args.generations,
-                    max_depth=args.max_depth,
-                    force=args.force,
-                )
-                tag = "SKIP" if skipped else "DONE"
-                print(
-                    f"[{completed}/{total}] {tag} {dataset} {method} seed={seed} -> {out_path}"
-                )
+    run_batch_experiments(
+        datasets=datasets,
+        methods=methods,
+        seeds=seeds,
+        output_dir=Path(args.output_dir),
+        pop_size=args.pop_size,
+        generations=args.generations,
+        max_depth=args.max_depth,
+        force=args.force,
+        workers=args.workers,
+    )
     return 0
 
 
