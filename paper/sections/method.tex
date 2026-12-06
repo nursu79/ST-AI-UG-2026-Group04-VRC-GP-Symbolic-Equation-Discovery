@@ -1,0 +1,163 @@
+\section{Proposed Methodology: VRC-GP}
+\label{sec:methodology}
+
+To resolve the four methodological gaps identified in Section~\ref{sec:prisma-review}, we design \textbf{VRC-GP} (Validity-Repaired Complexity-Aware Genetic Programming), an end-to-end symbolic equation discovery framework implemented from scratch in Python using NumPy and SciPy (P5). Figure~\ref{fig:vrc-gp-architecture} illustrates the complete architecture connecting derivative-free AST evolution (P1), bottom-up global-depth validity repair (P3), scale-invariant complexity-aware scoring (P2), and two-tier constant refinement (P4).
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/vrc_gp_architecture.pdf}
+    \caption{Overall architecture of VRC-GP integrating P1 derivative-free AST variation, P3 bottom-up global-depth validity repair, P2 scale-invariant complexity-aware evaluation, and P4 two-tier derivative-free constant optimization within a P5 from-scratch engine.}
+    \label{fig:vrc-gp-architecture}
+\end{figure}
+
+\subsection{Problem Formulation}
+
+Given a training dataset $\mathcal{D}_{\text{train}} = \{(\mathbf{x}_i, y_i)\}_{i=1}^{N}$ with feature vectors $\mathbf{x}_i \in \mathbb{R}^d$ and scalar targets $y_i \in \mathbb{R}$, symbolic equation discovery seeks an Abstract Syntax Tree (AST) $T \in \mathcal{T}(\mathcal{F}, \mathcal{V} \cup \mathbb{R})$ that minimizes prediction discrepancy and structural complexity over $\mathcal{D}_{\text{train}}$ while generalizing to unseen validation and test splits ($\mathcal{D}_{\text{val}}, \mathcal{D}_{\text{test}}$). Each AST node belongs to one of three types:
+\begin{itemize}
+    \item \textbf{Binary operators} $\mathcal{F}_2 = \{+, -, \times, \div\}$ (arity 2);
+    \item \textbf{Unary operators} $\mathcal{F}_1 = \{\text{square}, \sqrt{\cdot}, \log\}$ (arity 1);
+    \item \textbf{Terminal leaves}: feature variables $X_j \in \mathcal{V}$ ($0 \le j < d$) and real constants $c \in \mathbb{R}$.
+\end{itemize}
+Let $|T|$ denote the total node count (size) and $D(T)$ denote the root-to-leaf depth (leaf depth $=0$). Candidate trees are constrained to a global depth cap $D(T) \le D_{\max}$ (default $D_{\max}=4$) and must yield finite predictions bounded by $|\hat{y}_i| \le M_{\max}$ ($M_{\max} = 10^9$) across every input observation.
+
+\subsection{P1: Derivative-Free AST Initialization and Variation Operators}
+
+VRC-GP initializes a population of $P=100$ individuals using Ramped Half-and-Half across depth limits $d_{\text{lim}} \in \{1, \dots, D_{\max}\}$, alternating between \textit{full} and \textit{grow} generation modes. Leaf terminals are sampled as a constant $c \sim \mathcal{U}(-5.0, 5.0)$ with probability $0.25$ and as a random feature $X_j$ otherwise.
+
+At each generation $g \in \{0, \dots, G-1\}$, the top $k_{\text{elite}} = 2$ individuals are copied unchanged into the next generation. Remaining slots are filled via tournament selection ($k = 3$) and four mutually exclusive derivative-free variation operators applied with probabilities:
+\begin{enumerate}
+    \item \textbf{Subtree Crossover} ($p_c = 0.65$): Selects a random node path in each of two parents and swaps their subtrees; if either child violates $D(T) \le D_{\max}$, the corresponding parent copy is retained.
+    \item \textbf{Subtree Mutation} ($p_s = 0.15$): Replaces a random node at path depth $d_{\text{path}}$ with a freshly grown tree bounded by remaining depth $D_{\max} - d_{\text{path}}$.
+    \item \textbf{Point Mutation} ($p_p = 0.15$): Perturbs a single node in-place while preserving arity—swapping a binary or unary operator within its arity class, switching a variable index ($d > 1$), or adding Gaussian jitter $\delta \sim \mathcal{N}(0, 0.5)$ to a constant node.
+    \item \textbf{Hoist Mutation} ($p_h = 0.05$): Selects an internal operator node and replaces it with one of its proper descendant subtrees, directly counteracting expression bloat.
+\end{enumerate}
+To preserve structural diversity, VRC-GP checks candidate string renderings against a per-generation seen set and performs up to $\text{dedup\_retries} = 3$ resampling attempts per offspring slot.
+
+\subsection{P2: Scale-Invariant Complexity-Aware Objective}
+
+To prevent raw target scale from distorting the accuracy--complexity trade-off across different physical laws, VRC-GP normalizes prediction error by the training target standard deviation $\sigma_y = \text{std}(y_{\text{train}})$:
+\begin{equation}
+\label{eq:rmse-nrmse}
+\text{RMSE}(T, \mathcal{D}) = \sqrt{\frac{1}{N} \sum_{i=1}^{N} \big(\hat{y}_i(T) - y_i\big)^2},
+\qquad
+\text{NRMSE}(T, \mathcal{D}) = \frac{\text{RMSE}(T, \mathcal{D})}{\sigma_y + 10^{-12}}.
+\end{equation}
+The P2 fitness objective combines NRMSE with a linear structural complexity penalty:
+\begin{equation}
+\label{eq:p2-fitness}
+\mathcal{J}(T, \mathcal{D}) =
+\begin{cases}
+\text{NRMSE}(T, \mathcal{D}) + \lambda \cdot |T|, & \text{if } \forall i,\; |\hat{y}_i(T)| \le 10^9 \text{ and } \hat{y}_i(T) \in \mathbb{R}, \\
+10^{12}, & \text{otherwise},
+\end{cases}
+\end{equation}
+where $\lambda = 0.005$ weights expression parsimony relative to unit-scale normalized error.
+
+\subsection{P3: Bottom-Up Global-Depth AST Validity Repair}
+
+Rather than discarding or solely penalizing expressions that fail on domain boundaries, VRC-GP applies a single recursive post-order repair pass \textsc{RepairTree}$(T, \mathbf{X}_{\text{train}}, D_{\max})$ prior to fitness scoring. Tracking the recursion depth $d_{\text{cur}}$ from the root ($d_{\text{cur}} = 0$), children are repaired and evaluated as vectorized arrays $\mathbf{v} \in \mathbb{R}^N$ before validating their parent operator:
+\begin{itemize}
+    \item \textbf{Leaf Sanitization:} Non-finite or overflowed constants ($|c| > 10^9$) and non-finite input columns are replaced with $\text{ConstantNode}(1.0)$.
+    \item \textbf{Division by Zero ($\div$):} Triggered if $\min_i |v_{\text{right}, i}| < \epsilon_{\text{div}}$ ($\epsilon_{\text{div}} = 10^{-6}$) or non-finite. If the right child is a constant $c$, it is replaced with $\text{copysign}(1.0, c)$ (or $1.0$ if $c=0$). Otherwise, if the global depth budget holds for wrapping ($\Delta_{\text{wrap}} = 2$),
+    \begin{equation}
+    \label{eq:p3-depth-budget}
+    (d_{\text{cur}} + 1) + D(T_{\text{child}}) + \Delta_{\text{wrap}} \le D_{\max},
+    \end{equation}
+    the denominator $T_{\text{right}}$ is wrapped in-place as $1.0 + \text{square}(T_{\text{right}})$; if the budget is exhausted, the operator is rewritten to $\times$ (depth delta $0$).
+    \item \textbf{Square Root ($\sqrt{\cdot}$):} Triggered if $\min_i v_{u,i} < 0$ or non-finite. Constant children become $|c| + 1.0$; non-constant children are wrapped as $\text{square}(T_u)$ if \eqref{eq:p3-depth-budget} holds with $\Delta_{\text{wrap}} = 1$, otherwise the operator is rewritten to $\text{square}$.
+    \item \textbf{Logarithm ($\log$):} Triggered if $\min_i v_{u,i} \le \epsilon_{\log}$ ($\epsilon_{\log} = 10^{-9}$) or non-finite. Constant children become $|c| + 1.0$; non-constant children are wrapped as $1.0 + \text{square}(T_u)$ if \eqref{eq:p3-depth-budget} holds with $\Delta_{\text{wrap}} = 2$, otherwise the operator is rewritten to $\text{square}$.
+    \item \textbf{Overflow Pruning:} If the parent operator produces any non-finite value or $\max_i |\hat{v}_i| > 10^9$, the operator node is pruned to its first finite child subtree (preferring variable-containing subtrees) or $\text{ConstantNode}(1.0)$.
+\end{itemize}
+Because every wrapping rewrite explicitly verifies \eqref{eq:p3-depth-budget} against global root-relative depth $d_{\text{cur}} + 1$, every repaired AST strictly satisfies $D(T_{\text{rep}}) \le D_{\max}$ while guaranteeing finite evaluation over $\mathcal{D}_{\text{train}}$. Furthermore, returning the bottom-up array $\mathbf{v}_{\text{root}}$ directly eliminates redundant tree re-evaluation.
+
+\subsection{P4: Two-Tier Derivative-Free Constant Optimization}
+
+To refine scalar constants without gradient assumptions or prohibitive runtime overhead, VRC-GP employs a two-tier derivative-free optimizer over the vector of tree constants $\boldsymbol{\theta} \in \mathbb{R}^{m}$:
+\begin{enumerate}
+    \item \textbf{Periodic Mini-Batch Nelder--Mead:} Every $I_{\text{int}} = 5$ generations, VRC-GP selects the top $K_{\text{opt}} = 5$ structurally distinct individuals containing at least one constant node, draws a uniform mini-batch of size $B = \min(500, N_{\text{train}})$, and runs bounded Nelder--Mead ($\le 40$ iterations) minimizing batch RMSE. The updated tree is re-repaired and scored on full $\mathcal{D}_{\text{train}}$, replacing the individual only if fitness strictly improves.
+    \item \textbf{Validation-Guarded Final Double Polish:} At generation $G$, the top-5 unique candidates from the final population and hall-of-fame are re-ranked using validation fitness on $\mathcal{D}_{\text{val}}$. The winning tree undergoes sequential \textbf{Powell} ($\le 300$ iterations) followed by \textbf{Nelder--Mead} ($\le 300$ iterations) on $\mathcal{D}_{\text{train}}$, followed by repair. Polished constants are accepted only if both training RMSE/fitness and validation RMSE do not degrade.
+\end{enumerate}
+
+\subsection{Time and Space Complexity Analysis}
+
+Let $P$ be population size, $G$ generations, $N$ training samples, $S_{\max} \le 2^{D_{\max}+1}-1$ maximum AST nodes, $K_{\text{opt}}$ periodic optimization candidates, $I_{\text{NM}}$ mini-batch Nelder--Mead iterations on batch $B$, and $I_{\text{pol}}$ final polish iterations. Because AST evaluation and bottom-up P3 repair each execute one post-order traversal over vectorized length-$N$ arrays, a single repair-and-evaluate call takes $\mathcal{O}(|T| \cdot N)$ time and $\mathcal{O}(D(T) \cdot N)$ auxiliary buffer space. Across $G$ generations, evolutionary evaluation, sorting, periodic mini-batch refinement, and final polishing yield total time complexity:
+\begin{equation}
+\mathcal{O}\!\left(
+G \cdot P \cdot S_{\max} \cdot N
++ \frac{G}{I_{\text{int}}} \cdot K_{\text{opt}} \cdot I_{\text{NM}} \cdot S_{\max} \cdot B
++ I_{\text{pol}} \cdot S_{\max} \cdot N
+\right).
+\end{equation}
+Total memory complexity is $\mathcal{O}(N \cdot d + P \cdot S_{\max} + D_{\max} \cdot N)$ for storing the $N \times d$ dataset, $P$ expression trees, and recursion stack evaluation vectors.
+
+\subsection{Hand-Verified 1-Iteration 2D Numerical Walkthrough}
+
+Consider a 2D synthetic task ($d=2$, $D_{\max}=4$, $\lambda=0.005$) generated by $y = X_0 \cdot X_1$ over $N=3$ observations:
+$\mathbf{x}_1 = (1.0, 1.0) \to y_1 = 1.0$, $\mathbf{x}_2 = (2.0, 3.0) \to y_2 = 6.0$, and $\mathbf{x}_3 = (4.0, 2.0) \to y_3 = 8.0$, giving $\sigma_y = \text{std}([1, 6, 8]) = 2.9439$.
+Suppose crossover generates an invalid candidate AST with constant $c_0 = 2.0$:
+\[
+T_0 = \frac{c_0 \cdot X_0}{\log(X_1)}.
+\]
+\begin{enumerate}
+    \item \textbf{Raw Evaluation Failure:} At $\mathbf{x}_1$, $X_1 = 1.0 \implies \log(1.0) = 0.0$, causing division by zero ($\min_i |v_{\text{right},i}| = 0.0 < 10^{-6}$). Unrepaired evaluation yields $\text{NaN}$ and penalty fitness $\mathcal{J} = 10^{12}$.
+    \item \textbf{P3 Bottom-Up Validity Repair:} At root $\div$ ($d_{\text{cur}} = 0$), the left child $(c_0 \cdot X_0)$ evaluates to $[2.0, 4.0, 8.0]$. The right child $\log(X_1)$ at depth $d_{\text{cur}} + 1 = 1$ has $\min_i X_{1,i} = 1.0 > 10^{-9}$ and evaluates to $[0.0, 1.0986, 0.6931]$ with `subtree_depth` $= 1$. Detecting $\min_i |v_{\text{right},i}| < 10^{-6}$ on a non-constant denominator, P3 checks \eqref{eq:p3-depth-budget} with $\Delta_{\text{wrap}} = 2$:
+    \[
+    (0 + 1) + 1 + 2 = 4 \le D_{\max} = 4.
+    \]
+    The budget holds, so $\log(X_1)$ is wrapped in-place into $1.0 + \text{square}(\log(X_1))$, yielding
+    \[
+    T_{\text{rep}} = \frac{c_0 \cdot X_0}{1.0 + (\log X_1)^2},
+    \qquad D(T_{\text{rep}}) = 4 \le 4, \quad |T_{\text{rep}}| = 9 \text{ nodes}.
+    \]
+    Denominator values become $[1.0000, 2.2069, 1.4805]$ (all $\ge 1.0$). With $c_0 = 2.0$, predictions are $[2.0000, 1.8125, 5.4038]$ and $\text{RMSE}(T_{\text{rep}}) = 2.9026$.
+    \item \textbf{P4 Constant Optimization:} Fixing the repaired structure, Nelder--Mead optimizes $c_0$ on $\hat{y}_i(c_0) = c_0 \cdot a_i$ where $\mathbf{a} = [1.0000, 0.9062, 2.7019]$. The RMSE minimizer converges toward $c_0^* = \frac{\sum a_i y_i}{\sum a_i^2} = 3.0755$, producing predictions $[3.0755, 2.7871, 8.3095]$ and reducing RMSE from $2.9026$ to $2.2156$.
+    \item \textbf{P2 Complexity-Aware Scoring:} Combining normalized error and AST size $|T_{\text{opt}}| = 9$ via \eqref{eq:p2-fitness} gives
+    \[
+    \text{NRMSE} = \frac{2.2156}{2.9439} = 0.7526,
+    \qquad
+    \mathcal{J}(T_{\text{opt}}) = 0.7526 + 0.005 \times 9 = 0.7976.
+    \]
+\end{enumerate}
+The full search procedure is summarized in Algorithm~\ref{alg:vrc-gp}.
+
+\begin{algorithm}[t]
+\caption{VRC-GP: Validity-Repaired Complexity-Aware Genetic Programming}
+\label{alg:vrc-gp}
+\begin{algorithmic}[1]
+\Require Training data $(\mathbf{X}_{\text{tr}}, \mathbf{y}_{\text{tr}})$, validation data $(\mathbf{X}_{\text{val}}, \mathbf{y}_{\text{val}})$, population $P$, generations $G$, max depth $D_{\max}$, penalty $\lambda$, P4 parameters $(I_{\text{int}}, K_{\text{opt}}, B, I_{\text{NM}}, I_{\text{pol}})$
+\Ensure Best repaired and polished expression tree $T^*$
+\State Initialize $\mathcal{P}_0 \leftarrow \textsc{RampedHalfAndHalf}(P, D_{\max})$
+\For{each $T \in \mathcal{P}_0$}
+    \State $(T, \mathbf{v}) \leftarrow \textsc{RepairTree}(T, \mathbf{X}_{\text{tr}}, D_{\max})$; compute $\mathcal{J}(T)$ via \eqref{eq:p2-fitness}
+\EndFor
+\State Set hall-of-fame $T_{\text{hof}} \leftarrow \arg\min_{T \in \mathcal{P}_0} \mathcal{J}(T)$
+\For{$g = 0$ to $G - 1$}
+    \State Copy top-$k_{\text{elite}}$ individuals from $\mathcal{P}_g$ into $\mathcal{P}_{g+1}$ and record seen renderings
+    \While{$|\mathcal{P}_{g+1}| < P$}
+        \State Sample offspring via tournament ($k=3$) and P1 operators ($p_c, p_s, p_p, p_h$) with $\le 3$ dedup retries
+        \For{each offspring $T'$}
+            \State $(T', \mathbf{v}') \leftarrow \textsc{RepairTree}(T', \mathbf{X}_{\text{tr}}, D_{\max})$; compute $\mathcal{J}(T')$
+            \State Append $T'$ to $\mathcal{P}_{g+1}$
+        \EndFor
+    \EndWhile
+    \If{$(g + 1) \bmod I_{\text{int}} = 0$}
+        \State Sample mini-batch $(\mathbf{X}_B, \mathbf{y}_B)$ of size $\min(B, N_{\text{tr}})$
+        \For{each of top-$K_{\text{opt}}$ unique constant-bearing trees $T \in \mathcal{P}_{g+1}$}
+            \State $T_{\text{opt}} \leftarrow \textsc{NelderMead}(T, \mathbf{X}_B, \mathbf{y}_B, I_{\text{NM}})$
+            \State $(T_{\text{opt}}, \mathbf{v}_{\text{opt}}) \leftarrow \textsc{RepairTree}(T_{\text{opt}}, \mathbf{X}_{\text{tr}}, D_{\max})$
+            \If{$\mathcal{J}(T_{\text{opt}}) < \mathcal{J}(T)$} replace $T$ with $T_{\text{opt}}$ in $\mathcal{P}_{g+1}$ \EndIf
+        \EndFor
+    \EndIf
+    \State Update $T_{\text{hof}}$ if best fitness in $\mathcal{P}_{g+1}$ improves
+\EndFor
+\State Form unique top-5 pool from $\mathcal{P}_G \cup \{T_{\text{hof}}\}$ and select $T^*$ minimizing validation fitness on $(\mathbf{X}_{\text{val}}, \mathbf{y}_{\text{val}})$
+\If{$T^*$ contains constants}
+    \State $T_{\text{pol}} \leftarrow \textsc{NelderMead}(\textsc{Powell}(T^*, \mathbf{X}_{\text{tr}}, \mathbf{y}_{\text{tr}}, I_{\text{pol}}), \mathbf{X}_{\text{tr}}, \mathbf{y}_{\text{tr}}, I_{\text{pol}})$
+    \State $(T_{\text{pol}}, \mathbf{v}_{\text{pol}}) \leftarrow \textsc{RepairTree}(T_{\text{pol}}, \mathbf{X}_{\text{tr}}, D_{\max})$
+    \If{$\text{RMSE}_{\text{tr}}(T_{\text{pol}}) \le \text{RMSE}_{\text{tr}}(T^*)$ and $\mathcal{J}(T_{\text{pol}}) \le \mathcal{J}(T^*)$ and $\text{RMSE}_{\text{val}}(T_{\text{pol}}) \le \text{RMSE}_{\text{val}}(T^*)$}
+        \State $T^* \leftarrow T_{\text{pol}}$
+    \EndIf
+\EndIf
+\State \Return $T^*$
+\end{algorithmic}
+\end{algorithm}

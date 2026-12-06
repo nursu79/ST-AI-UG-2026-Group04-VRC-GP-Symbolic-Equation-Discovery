@@ -1,0 +1,176 @@
+\section{Related Work and PRISMA 2020 Systematic Review}
+\label{sec:prisma-review}
+
+\subsection{PRISMA 2020 Systematic Review}
+
+% ==================================================
+% 2.1.1 OBJECTIVE AND REVIEW QUESTIONS
+% ==================================================
+
+\subsubsection{Objective and Review Questions}
+
+This review examines algorithms for discovering mathematical
+equations from data, commonly referred to as Symbolic Equation
+Discovery (SED) or Symbolic Regression (SR). The review follows
+the PRISMA 2020 guidelines to provide a structured and systematic
+approach to identifying, screening, and analyzing relevant
+research studies.
+
+The review considers peer-reviewed studies published between
+2023 and 2026. Its main objective is to identify recently
+proposed algorithmic approaches, compare their technical
+characteristics, and examine their strengths and limitations.
+Particular attention is given to how existing methods perform
+equation search, manage expression complexity, maintain valid
+expressions, and optimize numerical constants.
+
+To achieve this objective, the review addresses the following
+research questions:
+
+\begin{itemize}
+
+    \item \textbf{RQ1:} What algorithmic approaches have been
+    proposed for symbolic equation discovery between 2023 and 2026?
+
+    \item \textbf{RQ2:} How do existing methods perform
+    derivative-free search, control expression complexity,
+    repair invalid equations, and optimize numerical constants?
+
+    \item \textbf{RQ3:} What are the main strengths and limitations
+    of the existing symbolic equation discovery methods?
+
+    \item \textbf{RQ4:} Which combinations of these algorithmic
+    features remain insufficiently addressed in existing approaches?
+
+\end{itemize}
+
+
+% ==================================================
+% 2.1.2 LITERATURE SOURCES AND SEARCH METHOD
+% ==================================================
+
+\subsubsection{Literature Sources and Search Method}
+
+The literature search was conducted using \textbf{Scopus},
+which indexes peer-reviewed journals and conference proceedings
+in computer science, mathematics, and related fields.
+
+The search strategy combined topic-related keywords,
+including ``symbolic regression'' and ``equation discovery'',
+with algorithm-related keywords such as ``genetic programming'',
+``evolutionary'', ``swarm'', ``metaheuristic'', and ``neural''.
+The search was restricted to publications from 2023 to 2026,
+English-language documents, and final publication-stage
+records classified as journal articles or conference papers.
+
+The exact search string executed in Scopus was:
+
+\begin{quote}
+\small
+\begin{verbatim}
+TITLE-ABS-KEY (
+  ( "symbolic regression" OR "equation discovery" )
+  AND
+  ( "genetic programming" OR "evolutionary"
+    OR "swarm" OR "metaheuristic" OR "neural" )
+)
+AND PUBYEAR > 2022
+AND PUBYEAR < 2027
+AND (
+  LIMIT-TO ( SUBJAREA , "COMP" )
+  OR LIMIT-TO ( SUBJAREA , "MATH" )
+)
+AND (
+  LIMIT-TO ( DOCTYPE , "ar" )
+  OR LIMIT-TO ( DOCTYPE , "cp" )
+)
+AND ( LIMIT-TO ( LANGUAGE , "English" ) )
+AND (
+  LIMIT-TO ( EXACTKEYWORD , "Symbolic Regression" )
+  OR LIMIT-TO ( EXACTKEYWORD , "Regression Analysis" )
+)
+AND (
+  LIMIT-TO ( SRCTYPE , "j" )
+  OR LIMIT-TO ( SRCTYPE , "p" )
+)
+AND ( LIMIT-TO ( PUBSTAGE , "final" ) )
+\end{verbatim}
+\end{quote}
+
+The search strategy has two main limitations. First, it relies
+only on Scopus, meaning that relevant studies indexed in other
+academic databases may have been missed. Second, the selected
+keywords and exact-keyword restrictions may exclude relevant
+publications that use different terminology or indexing terms.
+
+
+% ==================================================
+% 2.1.3 FILTERING PROCEDURE
+% ==================================================
+
+\subsubsection{Filtering Procedure}
+
+The Scopus search results were progressively filtered to identify
+studies that met the predefined eligibility criteria. As shown
+in Table~\ref{tab:scopus-filtering}, the filtering process
+consisted of four steps. The subject area, document type,
+language, keyword, and source type restrictions were applied
+together in Step 1. Subsequently, records that had not reached
+the final publication stage were removed in Step 2. Finally,
+duplicate records were checked using DOI and title matching.
+
+\begin{table}[htbp]
+\centering
+\caption{Filtering of Scopus records}
+\label{tab:scopus-filtering}
+
+\renewcommand{\arraystretch}{1.35}
+\small
+
+\begin{tabularx}{\textwidth}{
+    >{\centering\arraybackslash}p{0.7cm}
+    X
+    >{\centering\arraybackslash}p{1.8cm}
+    >{\centering\arraybackslash}p{1.8cm}
+}
+\toprule
+
+\textbf{Step} &
+\textbf{Filter Applied} &
+\textbf{Records Remaining} &
+\textbf{Records Removed} \\
+
+\midrule
+
+0 &
+Search string (topic AND method terms, title/abstract/keywords),
+published between 2023 and 2026 &
+1,204 &
+-- \\
+
+\rowcolor{gray!10}
+1 &
+Subject area: Computer Science or Mathematics; document type:
+article or conference paper; language: English; keyword:
+``Symbolic Regression'' or ``Regression Analysis''; source type:
+journal or conference proceedings &
+498 &
+706 \\
+
+2 &
+Publication stage: final (articles in press removed) &
+489 &
+9 \\
+
+\rowcolor{gray!10}
+3 &
+Duplicates checked using DOI and title &
+489 &
+0 \\
+
+\bottomrule
+\end{tabularx}
+\end{table}
+
+After applying all filtering steps, 489 unique records remained
+for the title and abstract screening stage.

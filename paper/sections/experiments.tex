@@ -1,0 +1,90 @@
+\section{Experimental Setup and Results}
+\label{sec:experiments}
+
+\subsection{Experimental Research Questions and Benchmark Protocol}
+
+To evaluate VRC-GP rigorously against both classical baselines and an established external symbolic regression engine, we formulate four empirical research questions:
+\begin{itemize}
+    \item \textbf{RQ1 (Accuracy and Exact Symbolic Recovery):} Does VRC-GP achieve lower out-of-sample Test RMSE, smaller Normalized Optimality Gap (\%), and higher exact symbolic recovery rates than Random Search, Plain GP, and PySR across the six Feynman equations?
+    \item \textbf{RQ2 (Complexity and Bloat Control):} Does the scale-invariant complexity objective (P2) coupled with hoist mutation and depth-bounded repair produce compact, interpretable ASTs without sacrificing predictive fidelity?
+    \item \textbf{RQ3 (Component Ablation Analysis):} What is the isolated impact of removing the complexity penalty (V1), validity repair (V2), and two-tier constant optimization (V3) on generalization error, AST size, exact recovery, and repair frequency?
+    \item \textbf{RQ4 (Statistical Significance and Multi-Seed Stability):} Are performance gains across 30 independent random seeds statistically significant under paired two-sided Wilcoxon signed-rank tests ($\alpha = 0.05$)?
+\end{itemize}
+
+\subsubsection{Feynman Benchmark Datasets and Split Hygiene.}
+We evaluate all methods on six canonical physics laws from the Feynman Symbolic Regression Database~\cite{ref3,ref19,ref21}, summarized in Table~\ref{tab:feynman-benchmarks}. For each equation, 10,000 samples are drawn uniformly over $[1.0, 5.0]^d$ with deterministic seed $42$ and partitioned via random permutation into 70\% training (7,000 samples), 15\% validation (1,500 samples), and 15\% held-out test (1,500 samples) splits. Strict split hygiene is enforced throughout: test splits and ground-truth equations are loaded exclusively post-discovery for final RMSE, $R^2$, Normalized Optimality Gap ($\text{Gap}\% = 100 \times \text{RMSE}_{\text{test}} / (\sigma_{y,\text{test}} + 10^{-12})$), and SymPy exact symbolic recovery checks.
+
+\begin{table}[t]
+\centering
+\caption{Profile of the six Feynman physics benchmarks ($10{,}000$ samples each over $[1.0, 5.0]^d$: $7{,}000$ train / $1{,}500$ val / $1{,}500$ test, seed $= 42$).}
+\label{tab:feynman-benchmarks}
+\small
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\textwidth}{l l X c c}
+\toprule
+\textbf{Dataset} & \textbf{Physical Law} & \textbf{SymPy Target} & \textbf{Vars ($d$)} & \textbf{GT Tokens} \\
+\midrule
+I.12.1   & $F = \mu N_n$                      & \texttt{X\_0 * X\_1}                       & 2 & 3 \\
+\rowcolor{gray!10}
+I.14.3   & $U = m g z$                        & \texttt{X\_0 * X\_1 * X\_2}                & 3 & 5 \\
+I.14.4   & $U = \frac{1}{2} k x^2$            & \texttt{0.5 * X\_0 * (X\_1 ** 2)}          & 2 & 7 \\
+\rowcolor{gray!10}
+I.39.1   & $E = \frac{3}{2} p V$              & \texttt{1.5 * X\_0 * X\_1}                 & 2 & 5 \\
+II.3.24  & $F_E = \frac{P}{4\pi r^2}$         & \texttt{X\_0 / (4 * pi * (X\_1 ** 2))}     & 2 & 9 \\
+\rowcolor{gray!10}
+II.38.14 & $\mu_S = \frac{Y}{2(1 + \sigma)}$  & \texttt{X\_0 / (2.0 * (1.0 + X\_1))}       & 2 & 7 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Baselines, Ablation Variants, and Hyperparameter Setup.}
+Every method is evaluated over 30 independent random seeds ($0\text{--}29$) per benchmark using the unified primitive set $\mathcal{F} = \{+, -, \times, \div, \text{square}, \sqrt{\cdot}, \log\}$:
+\begin{itemize}
+    \item \textbf{VRC-GP (Full):} $P=100$, $G=80$, $D_{\max}=4$, tournament $k=3$, elitism $2$, $p_c=0.65$, $p_s=0.15$, $p_p=0.15$, $p_h=0.05$, $\lambda=0.005$, periodic Nelder--Mead every 5 generations on top-5 unique trees ($B=500$, 40 iterations), and final Powell + Nelder--Mead polish (300 iterations).
+    \item \textbf{Plain GP:} Standard tree GP without complexity penalty ($\lambda=0$), without validity repair, and without constant optimization, using $D_{\max}=3$, $p_c=0.65$, $p_s=0.15$.
+    \item \textbf{Random Search:} Uniform random Ramped Half-and-Half tree sampling ($D_{\max}=4$) matched to $P \times G = 8{,}000$ evaluations, ranked by training RMSE.
+    \item \textbf{PySR (External Baseline):} Isolated Julia-backed \texttt{PySRRegressor} configured with \texttt{niterations=80}, \texttt{populations=15}, \texttt{population\_size=50}, \texttt{maxsize=15}, \texttt{deterministic=True}, and \texttt{parallelism="serial"}.
+    \item \textbf{Ablations (V1--V3):} Identical to Full VRC-GP except disabling the P2 complexity penalty (V1: \texttt{use\_complexity=False}), P3 validity repair (V2: \texttt{use\_repair=False}), or P4 constant optimization (V3: \texttt{use\_const\_opt=False}).
+\end{itemize}
+
+\subsection{Benchmark and Ablation Results}
+
+% PENDING COLAB: Replace [TBD] placeholders with empirical statistics once 30-seed Colab execution completes and analyze_results.py updates tables/ and figures/.
+
+\input{tables/benchmark_comparison.tex}
+
+\paragraph{Benchmark Accuracy, Symbolic Recovery, and Statistical Significance (RQ1, RQ2, RQ4).}
+Table~\ref{tab:benchmark_comparison} reports the 30-seed summary across all six Feynman benchmarks, while Figure~\ref{fig:convergence-grid} depicts generation-wise best training RMSE trajectories ($\mu \pm \sigma$) alongside the PySR reference line, and Figure~\ref{fig:boxplots-r2-size} compares Test $R^2$ and AST node-count distributions. Pending full Google Colab execution across all $6 \times 30$ runs per method, VRC-GP achieves `[TBD]` mean Test RMSE, `[TBD]` exact symbolic recovery rate, and `[TBD]` mean AST size compared to Random Search (`[TBD]`), Plain GP (`[TBD]`), and PySR (`[TBD]`), with paired Wilcoxon signed-rank $p$-values of `[TBD]`.
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.32\textwidth]{figures/convergence_I.12.1.pdf}\hfill
+    \includegraphics[width=0.32\textwidth]{figures/convergence_I.14.3.pdf}\hfill
+    \includegraphics[width=0.32\textwidth]{figures/convergence_I.14.4.pdf}\\[4pt]
+    \includegraphics[width=0.32\textwidth]{figures/convergence_I.39.1.pdf}\hfill
+    \includegraphics[width=0.32\textwidth]{figures/convergence_II.3.24.pdf}\hfill
+    \includegraphics[width=0.32\textwidth]{figures/convergence_II.38.14.pdf}
+    \caption{Convergence trajectories (best RMSE, log scale, mean $\pm$ 1 std over 30 seeds) across all six Feynman benchmarks for Random Search, Plain GP, and VRC-GP, with PySR mean Test RMSE reference.}
+    \label{fig:convergence-grid}
+\end{figure*}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.92\textwidth]{figures/boxplots_r2_size.pdf}
+    \caption{Aggregate 30-run variance boxplots of Test $R^2$ (left) and discovered AST size (right) across Random Search, Plain GP, PySR, and VRC-GP.}
+    \label{fig:boxplots-r2-size}
+\end{figure}
+
+\input{tables/ablation_study.tex}
+
+\paragraph{Component Ablation Analysis (RQ3).}
+Table~\ref{tab:ablation_study} quantifies the individual contribution of P2, P3, and P4 by comparing Full VRC-GP against variants V1--V3. Pending Colab completion, disabling the complexity penalty (V1) changes mean AST size from `[TBD]` to `[TBD]` (`[TBD]` NRMSE degradation), disabling bottom-up validity repair (V2) yields `[TBD]` NRMSE degradation and `[TBD]` recovery rate, and disabling two-tier constant optimization (V3) degrades NRMSE by `[TBD]` on constant-dependent laws such as I.14.4, I.39.1, II.3.24, and II.38.14.
+
+\subsection{Limitations and Threats to Validity}
+
+\paragraph{Threats to Internal Validity.}
+First, VRC-GP relies on fixed architectural hyperparameters ($\lambda = 0.005$, $D_{\max} = 4$, mini-batch size $B = 500$); although $\lambda$ operates on scale-invariant NRMSE, extreme noise or high-degree targets may benefit from adaptive scheduling. Second, while Random Search and Plain GP match VRC-GP's outer evaluation count ($P \times G = 8{,}000$), P4 constant refinement introduces additional sub-evaluations and PySR executes multi-population Julia simulated annealing ($15 \times 50 \times 80$ iterations), creating an intrinsic computational budget asymmetry mitigated by reporting runtime alongside iteration counts. Third, stochastic sensitivity is controlled via 30 fixed random seeds ($0\text{--}29$) and paired Wilcoxon tests, while strict data isolation prevents test-set leakage during evolution and polishing.
+
+\paragraph{Threats to External Validity.}
+First, our empirical suite evaluates six noiseless Feynman equations over positive bounded domains $[1.0, 5.0]^d$ with $d \in \{2, 3\}$; generalizing to higher-dimensional datasets ($d > 10$) or noisy real-world observations requires additional validation. Second, the current operator basis $\{+, -, \times, \div, \text{square}, \sqrt{\cdot}, \log\}$ omits trigonometric and exponential primitives ($\sin, \cos, \exp$), restricting direct symbolic recovery on oscillatory or exponential physical laws until extended in future work.

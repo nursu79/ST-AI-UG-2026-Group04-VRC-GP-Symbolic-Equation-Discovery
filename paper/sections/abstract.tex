@@ -1,0 +1,10 @@
+\begin{abstract}
+Symbolic equation discovery aims to uncover compact, human-interpretable mathematical laws directly from observational data by jointly optimizing discrete expression structures and continuous numerical constants.
+A PRISMA 2020 systematic review of 1,204 Scopus records published between 2023 and 2026 yielded 16 deeply analyzed studies across six algorithmic paradigms and revealed critical methodological gaps: no reviewed study simultaneously integrates derivative-free tree search, an explicit accuracy--complexity objective, active structural validity repair, lightweight constant optimization, and a verified from-scratch implementation.
+To address these gaps, we propose Validity-Repaired Complexity-Aware Genetic Programming (VRC-GP), implemented from scratch using NumPy and SciPy. VRC-GP unifies derivative-free expression evolution with a scale-invariant parsimony objective, bottom-up global-depth structural repair for domain and overflow faults, and two-tier derivative-free constant refinement via periodic mini-batch Nelder--Mead optimization and validation-guarded Powell and Nelder--Mead final polishing.
+% PENDING COLAB: Update [TBD] empirical metrics after running experiments/run_experiment.py, experiments/run_pysr.py, and experiments/analyze_results.py across 30 seeds.
+We evaluate VRC-GP against Random Search, Plain GP, PySR, and three component ablations across 30 independent seeds on six Feynman physics benchmarks. Across the benchmark suite, VRC-GP achieves [TBD] mean test root-mean-square error, [TBD] exact symbolic recovery rate, and [TBD] mean expression size, with paired Wilcoxon tests yielding [TBD] significance against baseline and ablated variants.
+Overall, VRC-GP provides a principled, self-contained framework for discovering valid, parsimonious, and reproducible scientific equations from data.
+
+\keywords{Symbolic regression \and Symbolic equation discovery \and Genetic programming \and Validity repair \and Complexity control \and PRISMA 2020.}
+\end{abstract}

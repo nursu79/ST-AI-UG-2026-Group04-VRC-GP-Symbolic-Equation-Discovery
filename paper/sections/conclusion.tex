@@ -1,0 +1,20 @@
+\section{Conclusion and Future Work}
+\label{sec:conclusion}
+
+This paper presented \textbf{VRC-GP} (Validity-Repaired Complexity-Aware Genetic Programming), an end-to-end symbolic equation discovery framework motivated by a systematic PRISMA~2020 review of 2023--2026 literature. Screening 1,204 Scopus records and deeply analysing 16 representative studies across six algorithmic paradigms exposed four persistent gaps—most notably the complete absence of explicit in-place structural validity repair (0/16 studies) and rare simultaneous integration of complexity-aware objectives with lightweight constant optimization and verified from-scratch implementations. VRC-GP bridges all five desirable properties (P1--P5) in a unified Python/NumPy/SciPy engine combining derivative-free AST evolution, scale-invariant NRMSE + complexity fitness, bottom-up global-depth validity repair, and two-tier Nelder--Mead/Powell constant refinement.
+% PENDING COLAB: Insert final empirical summary metrics once Colab runs complete.
+Across six Feynman physics benchmarks evaluated over 30 seeds, VRC-GP achieves `[TBD]` test error and `[TBD]` exact symbolic recovery rate while strictly preserving depth bounds and zero runtime domain crashes.
+
+\paragraph{Future Work.}
+Three directions naturally extend this study:
+\begin{enumerate}
+    \item \textbf{Noise-Robust Evaluation and Adaptive Parsimony:} Extending the benchmark protocol with controlled Gaussian and outlier noise tiers ($1\%$--$20\%$) and annealing the complexity weight $\lambda$ across generations to prevent overfitting under noisy targets.
+    \item \textbf{Expanded Operator Basis and High-Dimensional Scaling:} Incorporating trigonometric and exponential primitives ($\sin, \cos, \exp$) with overflow/periodicity-safe P3 repair rules alongside correlation-based variable pre-screening for $d > 10$ problems.
+    \item \textbf{Hybrid Prior-Guided Evolution:} Integrating lightweight neural or LLM-generated structural priors into VRC-GP's initial population while preserving bottom-up repair guarantees.
+\end{enumerate}
+
+\paragraph{Open Science and Artifact Availability.}
+All source code, deterministic dataset generation scripts (\texttt{seed=42}), unit tests, experiment runners, isolated PySR wrappers, and automated LaTeX/figure analysis pipelines are publicly archived at:
+\begin{center}
+\url{https://github.com/SITE-CTBE-AAU/ST-AI-UG-2026-A1-NIH-in-Solving-NP-Hard}
+\end{center}

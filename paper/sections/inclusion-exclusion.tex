@@ -1,0 +1,421 @@
+% ==================================================
+% 2.1.4 INCLUSION AND EXCLUSION CRITERIA
+% ==================================================
+
+\subsubsection{Inclusion and Exclusion Criteria}
+
+The inclusion and exclusion criteria were established before
+the screening process and consistently applied during both
+the title and abstract screening stage and the subsequent
+eligibility assessment. These criteria ensured that the
+selected studies were relevant to symbolic equation discovery,
+introduced meaningful algorithmic contributions, and provided
+experimental evaluation. The criteria are summarized in
+Table~\ref{tab:eligibility-criteria}.
+
+\begin{table}[htbp]
+\centering
+\caption{Inclusion and exclusion criteria}
+\label{tab:eligibility-criteria}
+
+\small
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{6pt}
+
+\begin{tabularx}{\textwidth}{
+    >{\centering\arraybackslash}p{1.2cm}
+    X
+}
+\toprule
+
+\textbf{Code} &
+\textbf{Inclusion Criterion} \\
+
+\midrule
+
+I1 &
+Published between 2023 and 2026. \\
+
+\rowcolor{gray!10}
+I2 &
+Addresses symbolic regression, symbolic equation discovery,
+or related methods for discovering mathematical equations
+from data. \\
+
+I3 &
+Introduces a new algorithm, a significant improvement to an
+existing algorithm, or a novel algorithmic approach. \\
+
+\rowcolor{gray!10}
+I4 &
+Peer-reviewed journal article or conference paper indexed
+in Scopus, or published in a recognized top-tier AI/CS
+conference. \\
+
+I5 &
+Written in English. \\
+
+\rowcolor{gray!10}
+I6 &
+Reports experimental results or provides an evaluation
+of the proposed method. \\
+
+\midrule
+
+\textbf{Code} &
+\textbf{Exclusion Criterion} \\
+
+\midrule
+
+E1 &
+Application only: applies an existing symbolic regression
+method to a specific problem without modifying or improving
+the algorithm. \\
+
+\rowcolor{gray!10}
+E2 &
+No new algorithmic contribution: focuses only on comparisons,
+benchmarks, software tools, or theoretical analysis without
+introducing a new algorithm or improvement. \\
+
+E3 &
+Does not report experimental results or an evaluation
+of the proposed approach. \\
+
+\rowcolor{gray!10}
+E4 &
+Off-topic: does not address symbolic equation discovery,
+such as ordinary statistical regression or conventional
+curve fitting. \\
+
+E5 &
+Review articles, literature reviews, or survey papers. \\
+
+\rowcolor{gray!10}
+E6 &
+Other publication types, including unreviewed preprints,
+editorials, abstracts, position papers without experiments,
+and companion summaries of included papers. \\
+
+E7 &
+Published before 2023 or after 2026, or written in a
+language other than English. \\
+
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+% ==================================================
+% 2.1.5 HOW PAPERS WERE SELECTED
+% ==================================================
+
+\subsubsection{How Papers Were Selected}
+
+Following the PRISMA 2020 workflow, the study selection process proceeded sequentially through identification, title/abstract screening, eligibility assessment, inclusion, and full-text retrieval for detailed comparative synthesis:
+
+\begin{enumerate}[leftmargin=1.2cm, itemsep=3pt, topsep=3pt]
+
+    \item \textbf{Identification:}
+    A total of 1,204 records were initially retrieved from
+    Scopus. After applying the database search filters, 489 unique records
+    remained for screening.
+
+    \item \textbf{Screening:}
+    301 records were excluded based on title and abstract screening, leaving 188 reports sought for eligibility assessment.
+
+    \item \textbf{Eligibility:}
+    The 188 remaining reports were assessed against the algorithmic-contribution and experimental-evaluation criteria using available bibliographic and report evidence. Seven studies were excluded: four because they did not report experimental results (E3), and three because they did not evaluate symbolic regression as their primary task (E4).
+
+    \item \textbf{Inclusion:}
+    Following eligibility assessment, 181 studies satisfied the inclusion criteria and constituted the overall included corpus of the systematic review.
+
+\end{enumerate}
+
+
+\paragraph{Selection and Full-Text Retrieval for the Comparative Matrix.}
+
+From the 181 included studies, 25 representative reports were purposefully selected for detailed property-level comparative scoring. The selection followed three rules: (1) representation of all six algorithmic approaches; (2) inclusion of all identified swarm-based studies; and (3) selection of the remaining studies from established publication venues with reported experimental evaluations. When full texts of these 25 selected reports were sought for fine-grained verification of algorithmic mechanisms, complexity control, scalability, and noise handling, nine reports could not be retrieved because they were behind closed-access paywalls. To avoid scoring studies on incomplete evidence, these nine unretrieved reports (Table~\ref{tab:inaccessible-studies}) were excluded from detailed matrix scoring, leaving 16 fully retrieved studies for comparative synthesis (Table~\ref{tab:matrix-studies}).
+
+\begin{table}[!ht]
+\centering
+\caption{Distribution of the 25 selected studies by approach (16 analysed; 9 excluded for full-text access)}
+\label{tab:matrix-studies}
+
+\small
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{6pt}
+
+\begin{tabularx}{\textwidth}{
+    X
+    >{\centering\arraybackslash}p{1.5cm}
+    p{4.8cm}
+}
+\toprule
+
+\textbf{Approach} &
+\textbf{Studies} &
+\textbf{References} \\
+
+\midrule
+
+Genetic programming / evolutionary &
+4 &
+[4], [5], [7], [9] \\
+
+\rowcolor{gray!10}
+Exact / exhaustive search &
+1 &
+[3] \\
+
+Neural, transformer and LLM &
+6 &
+[11], [13], [15], [19], [21], [23] \\
+
+\rowcolor{gray!10}
+Neural-evolutionary hybrid &
+2 &
+[16], [24] \\
+
+Swarm-based &
+2 &
+[2], [17] \\
+
+\rowcolor{gray!10}
+Iterated local search / OLS &
+1 &
+[12] \\
+\midrule
+
+\textbf{Total (analysed)} &
+\textbf{16} &
+--- \\
+
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The 16 analysed studies cover all six algorithmic paradigms, including evolutionary search, exact search, iterated local search, neural-based methods, hybrid methods, and swarm-based optimization. This provides a balanced basis for comparing their algorithmic characteristics and identifying research gaps. Table~\ref{tab:inaccessible-studies} lists the nine selected reports excluded prior to matrix analysis because their full texts could not be retrieved.
+
+\begin{table}[!ht]
+\centering
+\caption{Selected reports not analysed because full-text retrieval was unavailable}
+\label{tab:inaccessible-studies}
+
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+
+\begin{tabularx}{\textwidth}{
+    @{}
+    >{\centering\arraybackslash}p{0.7cm}
+    >{\raggedright\arraybackslash}p{2.3cm}
+    >{\raggedright\arraybackslash}X
+    >{\raggedright\arraybackslash}p{2.3cm}
+    >{\raggedright\arraybackslash}p{2.3cm}
+    @{}
+}
+\toprule
+
+\textbf{Ref.} &
+\textbf{Study} &
+\textbf{Title} &
+\textbf{Approach} &
+\textbf{Reason} \\
+
+\midrule
+
+[1] &
+Arslan (2024) &
+Immune Plasma Programming: A new evolutionary computation-based automatic programming method &
+Swarm-based &
+Full text not freely accessible \\
+
+\rowcolor{gray!10}
+{[6]} &
+Dong et al.\ (2025) &
+Evolving Equation Learner for Symbolic Regression &
+Neural-evolutionary hybrid &
+Full text not freely accessible \\
+
+{[8]} &
+Gong et al.\ (2025) &
+Physics-Preserving Evolutionary Operators for Symbolic Regression &
+Genetic programming / evolutionary &
+Full text not freely accessible \\
+
+\rowcolor{gray!10}
+{[10]} &
+Huang et al.\ (2024) &
+Semantic Linear Genetic Programming for Symbolic Regression &
+Genetic programming / evolutionary &
+Full text not freely accessible \\
+
+{[14]} &
+Li et al.\ (2024) &
+A Neural-Guided Dynamic Symbolic Network for Exploring Mathematical Expressions from Data &
+Neural, Transformer and LLM &
+Full text not freely accessible \\
+
+\rowcolor{gray!10}
+{[18]} &
+Na \& Xuan (2024) &
+An Improved Particle Swarm Optimization Algorithm Based Computer Unified Device Architecture to Symbolic Regression &
+Swarm-based &
+Full text not freely accessible \\
+
+{[20]} &
+Reissmann et al.\ (2025) &
+Constraining genetic symbolic regression via semantic backpropagation &
+Genetic programming / evolutionary &
+Full text not freely accessible \\
+
+\rowcolor{gray!10}
+{[22]} &
+Shojaee et al.\ (2025) &
+LLM-SR: Scientific Equation Discovery via Programming with Large Language Models &
+Neural, Transformer and LLM &
+Full text not freely accessible \\
+
+{[25]} &
+Zhang et al.\ (2025) &
+A Multi-Objective Genetic Programming with Size Diversity for Symbolic Regression Problem &
+Genetic programming / evolutionary &
+Full text not freely accessible \\
+
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+\subsubsection{PRISMA 2020 Flow Diagram}
+
+Figure~\ref{fig:prisma-flow} illustrates the PRISMA 2020
+flow diagram, summarizing the identification, screening,
+eligibility assessment, and inclusion of studies in the
+systematic review.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.75\textwidth]{figures/flow.png}
+    \caption{PRISMA 2020 flow diagram of the study selection process}
+    \label{fig:prisma-flow}
+\end{figure}
+
+
+% ==================================================
+% 2.2 DESIRABLE PROPERTIES AND GAP ANALYSIS
+% ==================================================
+
+\subsection{Desirable Properties and Gap Analysis}
+
+% ==================================================
+% 2.2.1 DESIRABLE PROPERTIES (P1-P5)
+% ==================================================
+
+\subsubsection{Desirable Properties (P1--P5)}
+
+Five properties describe an effective symbolic equation
+discovery algorithm. A study is marked as satisfying a
+property only when it clearly demonstrates that property.
+The five desirable properties are summarized in
+Table~\ref{tab:desirable-properties}.
+
+\begin{table}[htbp]
+\centering
+\caption{Desirable properties of symbolic equation discovery algorithms}
+\label{tab:desirable-properties}
+
+\small
+\renewcommand{\arraystretch}{1.35}
+\setlength{\tabcolsep}{6pt}
+
+\begin{tabularx}{\textwidth}{
+    >{\centering\arraybackslash}p{1.1cm}
+    p{3.6cm}
+    X
+}
+\toprule
+
+\textbf{Code} &
+\textbf{Property} &
+\textbf{Meaning of Property} \\
+
+\midrule
+
+P1 &
+Derivative-Free Tree Search &
+Searches discrete expression structures without using gradients to
+optimize the structure. Numerical constants may still be optimized
+using gradient-based methods. \\
+
+\rowcolor{gray!10}
+P2 &
+Complexity-Aware Objective &
+Uses an objective or fitness function that explicitly considers both
+prediction accuracy and expression complexity. Merely reporting
+a small expression or applying pruning is not sufficient evidence
+of an explicit accuracy--complexity objective. \\
+
+P3 &
+Constraint and Validity Repair &
+Detects and modifies or repairs invalid candidate expressions,
+such as expressions that cause division by zero. Penalty, rejection,
+verification, or validity-preserving construction alone is not considered repair. \\
+
+\rowcolor{gray!10}
+P4 &
+Numerical Constant Optimization &
+Refines the numerical constants within candidate
+mathematical expressions. \\
+
+P5 &
+From-Scratch Implementation &
+Provides evidence that the core search engine and its principal
+operators are implemented from scratch, rather than relying
+on an existing symbolic-regression or metaheuristic framework.
+Standard numerical libraries may still be used. \\
+
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+% ==================================================
+% 2.2.2 REVIEW OF SELECTED STUDIES
+% ==================================================
+
+\subsubsection{Review of Selected Studies}
+
+\paragraph{Genetic Programming.}
+
+Genetic Programming (GP) evolves expression trees through
+operations such as mutation and crossover. Several studies
+extend this approach by introducing constraints [4], [9],
+improving the search process [5], or analyzing the search behavior [7].
+RILS-ROLS [12] is not GP-based: it combines iterated local search with ordinary least squares.
+
+\paragraph{Exact Search.}
+
+Exhaustive Symbolic Regression [3] explores all possible
+expressions up to a specified size limit. Although this approach
+provides systematic exploration of the expression space,
+its computational cost limits scalability for large search spaces.
+
+\paragraph{Neural and LLM Methods.}
+
+Neural approaches use learned models to generate or guide
+the discovery of mathematical expressions. These include
+transformer-based methods [13], [21], [23], generative
+search [11], and neural networks [15], [19]. Such methods may depend
+on training data, learned representations, or gradient-based
+optimization. Therefore, their support for each desirable
+property must be evaluated separately.
+
+\paragraph{Hybrid Methods.}
+
+Hybrid approaches combine neural guidance with evolutionary search to improve the exploration of mathematical expression spaces [16], [24]. These methods aim to benefit from learned guidance while retaining evolutionary search mechanisms.
+
+\paragraph{Swarm-Based Methods.}
+
+Swarm-based approaches adapt optimization techniques such as Particle Swarm Optimization (PSO) and Artificial Bee Colony (ABC) methods to symbolic equation discovery [2], [17]. However, the use of swarm-based search alone does not establish whether an algorithm provides complexity control, invalid-expression repair, or numerical constant optimization. These properties must be examined from the specific algorithmic mechanisms of each study.

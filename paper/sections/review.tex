@@ -1,0 +1,109 @@
+% ==================================================
+% THEMATIC REVIEW OF THE 16 ANALYSED STUDIES
+% ==================================================
+
+\paragraph{Theme 1: Genetic Programming and Evolutionary Approaches.}
+
+\subparagraph{[4] B\l{}adek and Krawiec (2023) -- Counterexample Driven Genetic Programming (CDSR).}
+This approach integrates generational genetic programming and an SMT solver (Z3). An individual's fitness function considers its conformity with both example data and mathematical properties (such as symmetry, monotonicity, and bounds). Should a property be broken, the SMT solver identifies a counterexample which is then included in the test set to influence subsequent generations. Like conventional GP, CDSR also considers properties when choosing individuals. The most successful constraint-oriented setup obtained an average success rate of 42\%.
+\textbf{Bloat:} There was no accuracy versus complexity optimization.
+\textbf{Scalability:} Formal verification time comprised between 10--90\% of overall runtime, depending upon the setup; up to 6 variables were used.
+\textbf{Noise:} Multiplicative Gaussian noise ($\mathcal{N}(1, 0.01)$) had limited impact on the ability to meet constraints in the evaluated scenario.
+
+\subparagraph{[5] Camerota Verd\`{u} et al.\ (2023) -- Parametrizing GP Trees with Gradient Descent.}
+GPGD and OPGD embed learnable weights in GP trees and optimize them using Adam, while GP operators continue to search expression structures. Experiments used \texttt{yac} (308 observations, 7 variables), \texttt{conc} (1,030, 9 variables), and \texttt{air} (1,503, 6 variables), with 150 runs per dataset. At the reported best optimizer budget, median test error reductions versus plain GP reached 89\% on \texttt{conc} and 49\% on \texttt{air}.
+\textbf{Bloat:} Tree depth was capped at 10 and pruning was applied, but no accuracy--complexity objective was used.
+\textbf{Scalability:} Population 100, 200 generations, up to 9 variables and 1,503 observations; runtime/hardware scaling was not reported.
+\textbf{Noise:} No controlled noise experiment was conducted.
+
+\subparagraph{[7] Fong, Wongso, and Motani (2023) -- Morphology and Adaptability for Evolutionary Algorithms.}
+A Terminal Walks Mathematical Language Model (TW-MLM) is trained with mathematical expression trajectories and is integrated with GP to inform the production of expressions. MSE and MSEDI are used in turn to prune pseudo-equations. Mean best first approximated and exact recovery rates were 40.17\%/10.83\%, 42.13\%/18.38\%, and 21.00\%/0.00\% on Jin, Nguyen, and R synthetic test problems, respectively, outperforming DSO-NGGP in 57--94\% of six real-world dataset tests.
+\textbf{Bloat:} Whilst evolved morphology can promote legible expressions, there is no defined complexity metric.
+\textbf{Scalability:} 10 function primitives and a population size of 10,000 were utilized, noting multivariate search-space growth.
+\textbf{Noise:} In noisy derivative tests, MSEDI showed greater effectiveness than MSEDE, though no structured multi-level noise sweep was performed.
+
+\subparagraph{[9] Haider et al.\ (2023) -- Shape Constrained Multi-Objective GP.}
+This approach applies shape constraints within multi-objective GP algorithms such as NSGA-II and MOEA/D, using interval arithmetic to evaluate shape characteristics. Optimization simultaneously minimizes prediction error and a soft penalty for non-compliance with shape constraints across 13 Feynman equations over 30 runs at 0\%, 10\%, 30\%, and 100\% noise. Generally, NSGA-II achieved the strongest robustness in high-noise environments, and shape constraints improved feasibility, while extrapolation behavior varied by problem.
+\textbf{Bloat:} Only prediction error and shape compliance are optimized, so bloat is not directly penalized in an accuracy--complexity objective.
+\textbf{Scalability:} Population size 1,000, 500 generations, and up to 500,000 function evaluations.
+\textbf{Noise:} Multi-level noise environments (0\%, 10\%, 30\%, and 100\%) were evaluated, demonstrating improved high-noise stability under NSGA-II.
+
+\paragraph{Theme 2: Exact and Iterated Local Search Approaches.}
+
+\subparagraph{[3] Bartlett, Desmond, and Ferreira (2024) -- Exhaustive Symbolic Regression (ESR).}
+ESR enumerates valid expression trees up to a maximum node complexity, removes duplicates using tree reordering and symbolic simplification, fits constants with BFGS and multiple random starts, and ranks candidates using Minimum Description Length (MDL). In a Feynman comparison, ESR was tested against PySR, DataModeler, FFX, and QLattice. On cosmic chronometer/Pantheon+ analyses, the MDL minimum occurred at complexity 5, while likelihood-only fits tended toward complexity 9--10.
+\textbf{Bloat:} Explicit MDL balances fit, tree-node count, parameter count, and parameter precision.
+\textbf{Scalability:} At maximum complexity 10, about 168 million naive expressions were reduced to 5.2 million valid trees, 134,234 unique equations, and 119,861 equations requiring parameter optimization; generation and deduplication took 46 minutes on 196 CPU cores. The implementation is univariate and scales rapidly with larger operator sets.
+\textbf{Noise:} Simulated uncertainty levels of 1\%, 5\%, 10\%, and 20\% were evaluated, requiring roughly 1,000 observations at 20\% uncertainty in the reported setup.
+
+\subparagraph{[12] Kartelj and Djukanovi\'{c} (2023) -- RILS-ROLS.}
+This algorithm uses iterated local search alongside ordinary least squares for linear terms and local fine-tuning for extra parameters. A multi-objective fitness function incorporates $R^2$, RMSE, and expression tree complexity. The percentage of problems successfully solved symbolically was 56.85\%, 54.00\%, 40.69\%, and 16.79\% for noise levels 0, 0.001, 0.01, and 0.1, respectively. A distributed variant scaled to datasets with 1,000,000 data points and up to 15 features.
+\textbf{Bloat:} Accuracy and complexity are simultaneously optimized using node-count complexity with penalty factor 0.001.
+\textbf{Scalability:} Trees contained up to 15 nodes; worst-case iteration cost is exponential in tree complexity, with large runs requiring 2,904--79,455 seconds and $\sim$20~GB peak memory.
+\textbf{Noise:} Symbolic recovery declined with increasing noise, yet RILS-ROLS outperformed competing baselines in aggregate.
+
+\paragraph{Theme 3: Neural, Transformer, and LLM-Based Approaches.}
+
+\subparagraph{[11] Kamienny et al.\ (2023) -- Deep Generative SR using MCTS.}
+A Transformer-based mutation policy is pre-trained and paired with Monte Carlo Tree Search (PUCT sampling) and a critic to suggest data-dependent mutations. Median test $R^2$ on black-box SRBench was 0.846 at expression size 41 (versus 0.797 at size 61 for E2E), and on Feynman benchmarks 80\% of datasets reached $R^2 \ge 0.99$ at mean size 33.
+\textbf{Constraints:} An upper bound of 60 on expression size and nesting limits excluded roughly 9\% of generated expressions; size was evaluated post-SymPy simplification with no explicit complexity cost in the objective.
+\textbf{Scalability:} Evaluated up to 10 features, 500,000 assessments, and a 24-hour cap, following 12 days of pre-training on 8 GPUs.
+\textbf{Noise:} No controlled multi-level noise investigation was conducted.
+
+\subparagraph{[13] Li et al.\ (2023) -- Transformer SR with Joint Supervised Learning.}
+An MLP with residual connections encodes input--output observations while a Transformer decoder generates expression skeletons trained with supervised contrastive learning to align equivalent skeletons across varying constants, followed by BFGS constant optimization. Average $R^2$ reached 0.98850, outperforming DSO (0.97806), NeSymReS (0.94292), GP (0.89049), and SymbolicGPT (0.67274), with 75.2\% skeleton reconstruction accuracy under SSDNC.
+\textbf{Bloat:} No explicit complexity objective or bloat mitigation strategy was used.
+\textbf{Scalability:} Trained on $\sim$100,000 skeletons across $4 \times \text{V100}$ GPUs with beam width 128; benchmarks were limited to 1--2 variables and at most 3 constants.
+\textbf{Noise:} Target observations were perturbed with Gaussian noise of magnitude 0--0.1, demonstrating robustness across the tested noise range without per-level $R^2$ breakdowns reported.
+
+\subparagraph{[15] Lu et al.\ (2025a) -- Deep Differentiable SR Neural Network (DDSR-NN).}
+Operands and operators are modeled probabilistically via differentiable expectation, followed by discrete expression sampling under risk-seeking policy gradient and L-BFGS constant optimization, with progressive gate masking regulating expansion. Mean physical-equation reconstruction success rate across 25 AI Feynman and 10 PMLB datasets was 44.0\% for DDSR-NN, compared to 46.4\% (uDSR), 41.6\% (DSR), and 24.8\% (GP).
+\textbf{Bloat:} Progressive masks typically keep expressions to 5--10 operands (versus $\sim$100 for Operon), though no explicit accuracy--complexity objective is optimized.
+\textbf{Scalability:} Handles up to 100 features and 10,000 samples across 15-layer networks trained for 2,000 epochs (1,000 sampled expressions per epoch); runtime and memory profiles were not detailed.
+\textbf{Noise:} Multi-level controlled noise testing was not conducted.
+
+\subparagraph{[19] Ranasinghe et al.\ (2024) -- GINN-LP.}
+GINN-LP is a growing interpretable neural network using Power-Term Approximators trained by backpropagation to discover systems of multivariate Laurent polynomial equations. It solved 48 Laurent polynomial Feynman datasets with a median success rate of 87.50\%, surpassing AI Feynman (77.08\%) and GP-GOMEA (41.67\%), while a GINN-LP + AI Feynman ensemble reached 61.95\% across 113 Feynman datasets.
+\textbf{Bloat:} Uses symbolic error $\text{SE} = \text{MSE} + \alpha C_M$ ($\alpha = 10^{-6}$, counting operators, constants, and variables) plus $L_1/L_2$ regularization and incremental expansion.
+\textbf{Scalability:} Equation complexities 3--27, up to 2 extraneous variables, and 500--10,000 samples, restricted to Laurent polynomials with positive variables.
+\textbf{Noise:} Evaluated at Gaussian noise levels 0.001, 0.01, and 0.1; performance remained competitive at low noise but trailed AFP-FE at higher noise.
+
+\subparagraph{[21] Shojaee et al.\ (2023) -- Transformer-Based Planning for SR (TPSR).}
+A pre-trained Transformer is paired with MCTS (P-UCB) to expand partial prefix tokens, followed by BFGS constant fitting and accuracy--complexity scoring. With $\lambda = 0.1$, TPSR achieved $R^2 > 0.99$ rates of 0.949 (Feynman) and 0.785 (Strogatz) versus 0.815 and 0.357 for E2E beam search, and black-box $R^2$ of 0.945 versus 0.847.
+\textbf{Bloat:} The reward sums NMSE and prefix token count, where $\lambda$ determines the weighting between accuracy and complexity.
+\textbf{Scalability:} Supports up to 10 features and 200 samples across up to 10 bags, with caching yielding $\sim$28\% faster inference and $\sim$100$\times$ speedups over baseline GP.
+\textbf{Noise:} Tested across target noise levels 0, 0.001, 0.01, and 0.1, showing stronger noise stability and extrapolation than E2E.
+
+\subparagraph{[23] Vastl et al.\ (2024) -- SymFormer.}
+SymFormer jointly predicts symbolic expressions and initial constants via a Transformer trained on 230 million synthetic univariate and bivariate formulas ($8 \times \text{A100}$ GPUs, $\sim$33 hours), refined by local gradient optimization. In-domain $R^2$ reached 0.9995 (univariate) and 0.9996 (bivariate) pre-optimization, and 1.0 post-optimization.
+\textbf{Bloat:} Training formulas permitted at most 10 operators, with no explicit complexity--accuracy objective or bloat control.
+\textbf{Scalability:} Restricted to 2 variables over 256--1,024 sample evaluations, with bivariate constant fitting remaining computationally costly.
+\textbf{Noise:} No controlled input--output noise evaluation was performed.
+
+\paragraph{Theme 4: Neural-Evolutionary Hybrid Approaches.}
+
+\subparagraph{[16] Lu et al.\ (2025b) -- GVAE-ABGEP.}
+This hybrid integrates a grammar variational autoencoder (GVAE), an AvgHExp3 adversarial bandit, and gene expression programming (GEP) across 81--100 fitness subspaces. Across 18 SR benchmarks and 12 Feynman problems, it achieved the lowest RMSE on 9 and 12 problems, respectively.
+\textbf{Bloat:} No size penalty or explicit complexity objective was defined.
+\textbf{Scalability:} Population size 100, chromosome length 21, and up to 1,000 generations; runtime and hardware cost were not reported.
+\textbf{Noise:} No multi-level noise experiments were conducted; grammar decoding prevents syntactic invalidity rather than repairing runtime numerical faults.
+
+\subparagraph{[24] Xu et al.\ (2025) -- Transformer-Guided Genetic Programming.}
+A 12-layer BERT model (hidden size 768, trained for 14 epochs on 6,460,933 synthetic datasets using $2 \times \text{RTX 3090}$ GPUs) learns node and edge probability priors to guide GP initialization and mutation. Across 100 runs on 12 benchmarks, Transformer-GP achieved the lowest mean RMSE on 9 functions and a 95\% success rate ($\text{RMSE} < 10^{-8}$) on F12 compared to 0\% for BASE-GP.
+\textbf{Bloat:} Tree depths were bounded between 2--4 (max 7), with no accuracy--complexity objective.
+\textbf{Scalability:} GP population 50, generation limit 10,000, restricted to at most 3 input variables.
+\textbf{Noise:} No noise experiments were reported, and biased Transformer priors can misguide GP search when out-of-distribution.
+
+\paragraph{Theme 5: Swarm-Based Approaches.}
+
+\subparagraph{[2] Arslan, Evsen, and Ozkan (2026) -- Multi-Hive ABC Programming (MHABCP).}
+MHABCP was applied to landslide susceptibility modeling across 18 environmental/topographical factors in Varto, T\"{u}rkiye, using ROFC outlier pre-processing ($k=5$, 95th percentile). Reported summary metrics show 90.57\% accuracy and 90.51\% F1 in the abstract summary and 89.80\% accuracy and 89.73\% F1 on test evaluation (kept distinct as reported), outperforming MGGP (86.68\% accuracy, 86.59\% F1), with area stability of 91.45\%/90.87\% and Kappa of 0.659.
+\textbf{Bloat:} Although bloat was discussed, no explicit accuracy--complexity trade-off objective was formulated.
+\textbf{Scalability:} Evaluated on 18 factors over 100 runs without a general scaling analysis.
+\textbf{Noise:} Uses ROFC outlier pre-processing rather than controlled multi-level noise sweeps.
+
+\subparagraph{[17] Montes Rivera et al.\ (2024) -- Dynamical Sphere Regrouping PSO Programming.}
+Dynamical Sphere Regrouping Particle Swarm Optimization Programming encodes expression components as particle positions and relocates stagnating particles via dynamical sphere regrouping. It solved 8 of 10 synthetic functions near $R^2 = 1$ and was evaluated on six real datasets, using up to $2 \times 10^6$ evaluations with runtimes of approximately 1.5--3.2 hours.
+\textbf{Bloat:} No explicit accuracy--complexity objective or systematic expression-size control.
+\textbf{Scalability:} Population 200 without systematic dimensionality or memory scaling benchmarks.
+\textbf{Noise:} Evaluated 0--25\% position and cost-evaluation noise, showing function-dependent sensitivity.

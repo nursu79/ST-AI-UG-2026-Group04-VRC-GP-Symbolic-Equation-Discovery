@@ -1,0 +1,92 @@
+\documentclass[runningheads]{llncs}
+
+% -------------------- PACKAGES --------------------
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage[table]{xcolor}
+\usepackage{longtable}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{url}
+\usepackage[hidelinks,breaklinks=true]{hyperref}
+
+% Consistent itemize formatting across sections
+\setlist[itemize]{leftmargin=1.1cm, itemsep=3pt, topsep=3pt}
+\setcounter{secnumdepth}{3}
+
+\begin{document}
+
+% -------------------- TITLE & LNCS METADATA --------------------
+\title{VRC-GP: Validity-Repaired Complexity-Aware Genetic Programming for Symbolic Equation Discovery}
+\titlerunning{VRC-GP for Symbolic Equation Discovery}
+
+\author{
+Betsinat Amare\inst{1} \and
+Fenet Abilu\inst{1} \and
+Sumeya Ibrahim\inst{1} \and
+Dawit Mekonnen\inst{1} \and
+Habtewold Degfie\inst{1} \and
+Biruk Seyoum\inst{1}
+}
+\authorrunning{B. Amare et al. (Group 04)}
+
+\institute{
+Addis Ababa University, College of Technology and Built Environment,\\
+School of Information Technology and Engineering,\\
+Department of Software Engineering (AI Stream), Addis Ababa, Ethiopia\\
+\textbf{Course:} SECT-5311 Selected Topics in AI \quad
+\textbf{Instructor:} Dr. Beakal Gizachew (\email{beakal.gizachew@aau.edu.et})
+}
+
+\maketitle
+
+% -------------------- ABSTRACT --------------------
+\input{sections/abstract}
+
+% -------------------- MANDATORY PAGE 1 GROUP 04 ROSTER & CONTRIBUTION MATRIX --------------------
+\begin{center}
+\includegraphics[height=1.15cm]{figures/aau-logo.png}\\[4pt]
+{\scriptsize\textbf{Group 04 Roster \& Contribution Matrix} --- SECT-5311 (Topic \#06: Symbolic Equation Discovery), Addis Ababa University}
+\vspace{2pt}
+
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{|l|c|X|X|}
+\hline
+\textbf{Name} & \textbf{Student ID} & \textbf{Phase 1 Contribution} & \textbf{Phase 2/3 Contribution} \\
+\hline
+Betsinat Amare & UGR/8102/15 & Literature search \& paper identification & Collaborative implementation, Colab execution \& paper assembly \\
+\hline
+Fenet Abilu & UGR/5813/15 & PRISMA 2020 methodology, screening, selection \& document preparation & Collaborative implementation, Colab execution \& paper assembly \\
+\hline
+Sumeya Ibrahim & UGR/6702/15 & Definition \& analysis of desirable properties (P1--P5) & Collaborative implementation, Colab execution \& paper assembly \\
+\hline
+Dawit Mekonnen & UGR/3391/13 & Review \& classification of selected studies & Collaborative implementation, Colab execution \& paper assembly \\
+\hline
+Habtewold Degfie & UGR/9739/15 & Comparative analysis, research gaps \& proposed contribution & Collaborative implementation, Colab execution \& paper assembly \\
+\hline
+Biruk Seyoum & UGR/8267/15 & Reference organization & Collaborative implementation, Colab execution \& paper assembly \\
+\hline
+\end{tabularx}
+\end{center}
+\vspace{4pt}
+
+% -------------------- MAIN SECTIONS --------------------
+\input{sections/intro}
+\input{sections/objective}
+\input{sections/inclusion-exclusion}
+\input{sections/review}
+\input{sections/comparative-matrix}
+\input{sections/method}
+\input{sections/experiments}
+\input{sections/conclusion}
+\input{sections/references}
+
+\end{document}

@@ -1,0 +1,192 @@
+% ==================================================
+% 2.2.3 COMPARATIVE SYNTHESIS MATRIX
+% ==================================================
+
+\subsubsection{Comparative Synthesis Matrix}
+
+Table~\ref{tab:comparative-matrix} compares the 16 analysed studies according to the five desirable properties defined in Section~2.2.1. The matrix indicates whether each study satisfies the specified properties based on the available evidence.
+
+The following symbols are used: $\checkmark$ = satisfied;
+$(\checkmark)$ = partly satisfied; -- = not shown;
+and ? = cannot be determined.
+
+\begingroup
+\scriptsize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{2.5pt}
+\setlength{\LTcapwidth}{\textwidth}
+\setlength{\LTpre}{4pt}
+\setlength{\LTpost}{6pt}
+
+\begin{longtable}{
+    @{}
+    >{\centering\arraybackslash}p{0.5cm}
+    >{\raggedright\arraybackslash}p{2.55cm}
+    >{\raggedright\arraybackslash}p{5.25cm}
+    *{5}{>{\centering\arraybackslash}p{0.62cm}}
+    @{}
+}
+
+\caption{Comparative Matrix of Selected Studies (2023--2026) and VRC-GP}
+\label{tab:comparative-matrix} \\
+
+\toprule
+\textbf{No.} &
+\textbf{Study} &
+\textbf{Title} &
+\textbf{P1} &
+\textbf{P2} &
+\textbf{P3} &
+\textbf{P4} &
+\textbf{P5} \\
+\midrule
+\endfirsthead
+
+\multicolumn{8}{c}%
+{{\tablename\ \thetable{} -- Continued from previous page}} \\
+
+\toprule
+\textbf{No.} &
+\textbf{Study} &
+\textbf{Title} &
+\textbf{P1} &
+\textbf{P2} &
+\textbf{P3} &
+\textbf{P4} &
+\textbf{P5} \\
+\midrule
+\endhead
+
+\midrule
+\multicolumn{8}{r}{Continued on next page} \\
+\endfoot
+
+\bottomrule
+\endlastfoot
+
+2 &
+Arslan et al.\ (2026) [2] &
+Landslide susceptibility classification using multi hive artificial bee colony programming: A novel symbolic regression framework &
+$\checkmark$ & -- & -- & ? & ? \\
+
+\rowcolor{gray!10}
+3 &
+Bartlett et al.\ (2024) [3] &
+Exhaustive Symbolic Regression &
+$\checkmark$ & $\checkmark$ & -- & $\checkmark$ & ? \\
+
+4 &
+B\l{}adek \& Krawiec (2023) [4] &
+Counterexample-Driven Genetic Programming for Symbolic Regression with Formal Constraints &
+$\checkmark$ & -- & -- & ? & ? \\
+
+\rowcolor{gray!10}
+5 &
+Camerota Verd\`{u} et al.\ (2023) [5] &
+Parametrizing GP Trees for Better Symbolic Regression Performance through Gradient Descent &
+$\checkmark$ & -- & -- & $\checkmark$ & ? \\
+
+7 &
+Fong et al.\ (2023) [7] &
+Rethinking Symbolic Regression: Morphology and Adaptability for Evolutionary Algorithms &
+$\checkmark$ & -- & -- & -- & ? \\
+
+\rowcolor{gray!10}
+9 &
+Haider et al.\ (2023) [9] &
+Shape-constrained multi-objective genetic programming for symbolic regression &
+$\checkmark$ & -- & -- & ? & ? \\
+
+11 &
+Kamienny et al.\ (2023) [11] &
+Deep Generative Symbolic Regression with Monte-Carlo-Tree-Search &
+$(\checkmark)$ & -- & -- & -- & ? \\
+
+\rowcolor{gray!10}
+12 &
+Kartelj \& Djukanovi\'{c} (2023) [12] &
+RILS-ROLS: robust symbolic regression via iterated local search and ordinary least squares &
+$\checkmark$ & $\checkmark$ & -- & $\checkmark$ & ? \\
+
+13 &
+Li et al.\ (2023) [13] &
+Transformer-Based Model for Symbolic Regression via Joint Supervised Learning &
+-- & -- & -- & $\checkmark$ & ? \\
+
+\rowcolor{gray!10}
+15 &
+Lu et al.\ (2025a) [15] &
+Deep Differentiable Symbolic Regression Neural Network &
+-- & $(\checkmark)$ & -- & $(\checkmark)$ & ? \\
+
+16 &
+Lu et al.\ (2025b) [16] &
+Embedding neural sampling and adversarial bandit into gene expression programming for symbolic regression &
+$(\checkmark)$ & -- & -- & ? & ? \\
+
+\rowcolor{gray!10}
+17 &
+Montes Rivera et al.\ (2024) [17] &
+Dynamical Sphere Regrouping Particle Swarm Optimization Programming: An Automatic Programming Algorithm Avoiding Premature Convergence &
+$(\checkmark)$ & -- & -- & -- & ? \\
+
+19 &
+Ranasinghe et al.\ (2024) [19] &
+GINN-LP: A Growing Interpretable Neural Network for Discovering Multivariate Laurent Polynomial Equations &
+-- & $(\checkmark)$ & -- & $\checkmark$ & ? \\
+
+\rowcolor{gray!10}
+21 &
+Shojaee et al.\ (2023) [21] &
+Transformer-based Planning for Symbolic Regression &
+-- & $\checkmark$ & -- & -- & ? \\
+
+23 &
+Vastl et al.\ (2024) [23] &
+SymFormer: End-to-End Symbolic Regression Using Transformer-Based Architecture &
+-- & -- & -- & $\checkmark$ & ? \\
+
+\rowcolor{gray!10}
+24 &
+Xu et al.\ (2025) [24] &
+Transformer-Guided Genetic Programming for Symbolic Regression &
+$\checkmark$ & -- & -- & -- & ? \\
+
+\midrule
+
+-- &
+\textbf{VRC-GP (Proposed)} &
+\textbf{Validity-Repaired Complexity-Aware Genetic Programming (this work)} &
+$\checkmark$ &
+$\checkmark$ &
+$\checkmark$ &
+$\checkmark$ &
+$\checkmark$ \\
+
+\end{longtable}
+\endgroup
+\noindent
+\textbf{Note:} VRC-GP (Proposed) integrates all five desirable properties (P1--P5) in a unified from-scratch implementation detailed in Section~\ref{sec:methodology} and evaluated in Section~\ref{sec:experiments}.
+
+\subsubsection{Research Gap and Proposed Contribution}
+
+The comparative analysis reveals that the reviewed studies address different subsets of the five desirable properties of symbolic equation discovery algorithms, yet no prior reviewed study simultaneously demonstrates all five properties. Four main research gaps are identified:
+
+\begin{enumerate}[leftmargin=1.2cm, itemsep=5pt, topsep=5pt]
+
+    \item \textbf{Limited integration of expression search and complexity-aware objectives:}
+    Studies, including [3] and [12], consider both expression search and model complexity. However, combining these features with active validity repair and lightweight constant optimization remains a challenge.
+
+    \item \textbf{Limited explicit repair of invalid expressions:}
+    Explicit mechanisms for detecting and repairing invalid expressions are absent from the reviewed literature. Among the 16 analysed studies, none demonstrates active in-place structural validity repair (P3).
+
+    \item \textbf{Limited integration of structure search and constant optimization:}
+    Few studies [3], [5], [12] combine derivative-free expression structure search with systematic numerical constant optimization.
+
+    \item \textbf{Insufficient documentation of from-scratch implementation:}
+    Whether the core search engine and algorithmic operators are implemented from scratch (P5) is not clearly established in the available descriptions of many reviewed studies. This limits the ability to assess implementation independence and reproducibility.
+
+\end{enumerate}
+
+\paragraph{Proposed Contribution.}
+To address these four gaps simultaneously, this study proposes \textbf{VRC-GP}, a symbolic equation discovery framework that integrates derivative-free AST evolution (P1), a scale-invariant accuracy--complexity objective (P2), bottom-up global-depth structural validity repair (P3), two-tier derivative-free numerical constant optimization (P4), and a verified from-scratch implementation in Python/NumPy/SciPy (P5).
