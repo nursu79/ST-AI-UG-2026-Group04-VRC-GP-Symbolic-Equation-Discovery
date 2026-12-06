@@ -1,0 +1,17 @@
+{
+  "dataset_name": "I.14.3",
+  "split_method": "random permutation",
+  "random_seed": 42,
+  "total_samples": 10000,
+  "training_samples": 7000,
+  "validation_samples": 1500,
+  "test_samples": 1500,
+  "training_ratio": 0.7,
+  "validation_ratio": 0.15,
+  "test_ratio": 0.15,
+  "n_variables": 3,
+  "feature_range": [
+    1.0,
+    5.0
+  ]
+}
